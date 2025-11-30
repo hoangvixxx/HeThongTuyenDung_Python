@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ thống Quản lý Tuyển dụng (HR)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">HR DASHBOARD</span>
+            <a href="/" class="btn btn-outline-light btn-sm">Về trang chủ</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row mb-3">
+            <div class="col-md-8">
+                <h3>Danh sách Hồ sơ ứng tuyển</h3>
+                <p class="text-muted">Quản lý trạng thái ứng viên (Quy trình rút gọn)</p>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card shadow">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Họ tên / Email</th>
+                            <th>Vị trí ứng tuyển</th>
+                            <th>CV</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in apps %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ app.candidate_name }}</div>
+                                <div class="text-muted small">{{ app.email }}</div>
+                                <div class="text-muted small fst-italic">{{ app.apply_date.strftime('%H:%M %d/%m') }}</div>
+                            </td>
+                            <td>{{ app.job.title }}</td>
+                            <td>
+                                <a href="{{ url_for('static', filename='cv_uploads/' + app.cv_filename) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                                    Xem CV
+                                </a>
+                            </td>
+                            <td>
+                                {% if app.status == 'Chờ duyệt' %}
+                                    <span class="badge bg-warning text-dark">{{ app.status }}</span>
+                                {% elif app.status == 'Mời phỏng vấn' %}
+                                    <span class="badge bg-primary">{{ app.status }}</span>
+                                {% elif app.status == 'Đã tuyển' %}
+                                    <span class="badge bg-success">{{ app.status }}</span>
+                                {% else %}
+                                    <span class="badge bg-danger">{{ app.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group" role="group">
+                                    <a href="/update_status/{{ app.id }}/Mời phỏng vấn" class="btn btn-sm btn-outline-primary" title="Mời PV">PV</a>
+                                    <a href="/update_status/{{ app.id }}/Đã tuyển" class="btn btn-sm btn-outline-success" title="Chấp nhận">Tuyển</a>
+                                    <a href="/update_status/{{ app.id }}/Loại hồ sơ" class="btn btn-sm btn-outline-danger" title="Từ chối">Loại</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if not apps %}
+                <div class="text-center p-4 text-muted">Chưa có hồ sơ nào nộp vào hệ thống.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
